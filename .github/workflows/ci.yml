@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Testar e compilar (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Preparar o Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+
+      - name: Conferir formatação
+        run: cargo fmt --check
+
+      - name: Analisar o código
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Testar
+        run: cargo test --locked
+
+      - name: Compilar
+        run: cargo build --release --locked
+
+      - name: Montar o pacote
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist/rpa-windows | Out-Null
+          Copy-Item target/release/rpa.exe, LEIA-ME.txt -Destination dist/rpa-windows
+          Compress-Archive -Path dist/rpa-windows -DestinationPath dist/rpa-windows.zip
+          $hash = (Get-FileHash dist/rpa-windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  rpa-windows.zip" | Out-File dist/SHA256.txt -Encoding ascii
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rpa-windows
+          path: |
+            dist/rpa-windows.zip
+            dist/SHA256.txt
+          if-no-files-found: error
+
+  release:
+    name: Publicar release
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: rpa-windows
+          path: dist
+
+      # Um release por versão: para publicar outro, aumente "version" no Cargo.toml.
+      - name: Criar o release com o executável
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versao="v$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)"
+          if gh release view "$versao" >/dev/null 2>&1; then
+            echo "::notice::O release $versao já existe; nada foi publicado."
+            exit 0
+          fi
+          gh release create "$versao" dist/rpa-windows.zip dist/SHA256.txt \
+            --target "$GITHUB_SHA" \
+            --title "RPA Manager $versao" \
+            --notes "Executável para Windows 64 bits, sem assinatura digital. Leia o LEIA-ME.txt. Em computador de empresa, peça autorização ao TI antes de executar."

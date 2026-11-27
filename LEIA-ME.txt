@@ -1,0 +1,19 @@
+RPA Manager - versão inicial (não precisa instalar nada)
+
+Abra o PowerShell NESTA pasta (dois cliques no rpa.exe não bastam):
+
+  .\rpa.exe gravar teste
+  .\rpa.exe rodar teste
+  .\rpa.exe rodar teste --velocidade 0.5 --repetir 3
+  .\rpa.exe listar
+  .\rpa.exe excluir teste
+
+F9  = pausa/continua a gravação (use antes de digitar senhas)
+F10 = encerra a gravação ou interrompe a execução
+(em alguns notebooks, segure Fn junto)
+
+Os robôs ficam na pasta "robos", criada aqui. O texto digitado é salvo sem
+criptografia. Mantenha as janelas na mesma posição e tamanho da gravação.
+
+O programa não tem assinatura digital e captura o teclado: o Windows ou o
+antivírus podem alertar ou bloquear. Em PC de empresa, fale com o TI.
