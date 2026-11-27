@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist/rpa-windows | Out-Null
-          Copy-Item target/release/rpa.exe, LEIA-ME.txt -Destination dist/rpa-windows
+          Copy-Item target/release/rpa.exe, LEIA-ME.txt, LICENSE -Destination dist/rpa-windows
           Compress-Archive -Path dist/rpa-windows -DestinationPath dist/rpa-windows.zip
           $hash = (Get-FileHash dist/rpa-windows.zip -Algorithm SHA256).Hash.ToLower()
           "$hash  rpa-windows.zip" | Out-File dist/SHA256.txt -Encoding ascii

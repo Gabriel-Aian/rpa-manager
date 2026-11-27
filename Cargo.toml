@@ -3,6 +3,7 @@ name = "rpa-manager"
 version = "0.1.0"
 edition = "2021"
 description = "Gravador e reprodutor de robôs de mouse e teclado"
+license = "MIT"
 
 [[bin]]
 name = "rpa"

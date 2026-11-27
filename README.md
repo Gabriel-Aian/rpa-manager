@@ -68,3 +68,7 @@ A cada envio para `main`, o GitHub Actions testa e compila. Um release novo é c
 | `src/calculo.rs` | conversão de posição e velocidade |
 | `src/windows/gravador.rs` | captura (hooks do Windows) |
 | `src/windows/reprodutor.rs` | reprodução (`SendInput`) e parada de emergência |
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE).
